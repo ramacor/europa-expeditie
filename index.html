@@ -1235,7 +1235,7 @@ const DATA_KLAAR=(async()=>{
 </script>
 <script>
 "use strict";
-const VERSIE="57"; // bij elke release ophogen (samen met CACHE in sw.js)
+const VERSIE="58"; // bij elke release ophogen (samen met CACHE in sw.js)
 /* ================= DATA ================= */
 // poly = lijst van ringen [x,y]; dot = ministaat-stip. lvl 1=bekend, 2=expert, 3=ministaat
 const LANDEN=[
@@ -2555,7 +2555,6 @@ function startRonde(moeilijk=false){
   menuSync(null);$("#s-game").classList.remove("metmenu");toonPlatteKaart();
   st.qi=0;st.streak=(passSpeler()||{}).streak||0;st.wasVormen=false;st.verken=false;st.rondeStart=Date.now();st.stedenronde=false;st.gebied=null;st.wasPuzzel=false;st.motor=null;
   st.moeilijk=moeilijk; // moeilijke ronde = dubbele punten
-  st.stemNaGoed=true; // eerste goede antwoord van de ronde krijgt altijd een gesproken aanmoediging
   st.ronde={goed:0,punt:0,best:0,diam:0,staven:0,rob:0,stempels:[],uitslagen:[]};
   $("#hud-naam").textContent=p.naam;
   $("#hud-ava").textContent=p.naam[0].toUpperCase();
@@ -2630,7 +2629,7 @@ async function startStedenRonde(){
     return q;
   });
   menuSync(null);$("#s-game").classList.remove("metmenu");toonPlatteKaart();
-  st.qi=0;st.streak=(passSpeler()||{}).streak||0;st.wasVormen=false;st.verken=false;st.rondeStart=Date.now();st.stemNaGoed=true;st.stedenronde=true;st.gebied=null;st.moeilijk=false;st.wasPuzzel=false;st.motor=null;
+  st.qi=0;st.streak=(passSpeler()||{}).streak||0;st.wasVormen=false;st.verken=false;st.rondeStart=Date.now();st.stedenronde=true;st.gebied=null;st.moeilijk=false;st.wasPuzzel=false;st.motor=null;
   st.ronde={goed:0,punt:0,best:0,diam:0,staven:0,rob:0,stempels:[],uitslagen:[]};
   const p=speler();
   $("#hud-naam").textContent=p.naam;$("#hud-ava").textContent=p.naam[0].toUpperCase();
@@ -2702,7 +2701,7 @@ async function startGebiedRonde(key){
     return q;
   });
   menuSync(null);$("#s-game").classList.remove("metmenu");toonPlatteKaart();
-  st.qi=0;st.streak=(passSpeler()||{}).streak||0;st.wasVormen=false;st.verken=false;st.rondeStart=Date.now();st.stemNaGoed=true;
+  st.qi=0;st.streak=(passSpeler()||{}).streak||0;st.wasVormen=false;st.verken=false;st.rondeStart=Date.now();
   st.stedenronde=false;st.gebied=key;st.moeilijk=false;st.wasPuzzel=false;st.motor=null;
   st.ronde={goed:0,punt:0,best:0,diam:0,staven:0,rob:0,stempels:[],uitslagen:[]};
   const p=speler();
@@ -2900,7 +2899,7 @@ function startPuzzel(){
   setKaart(cont);
   kaartReset();stopTimer(); // ruimt óók een eventuele vorige puzzel op — dus vóór het klaarzetten
   st.qi=0;st.streak=(passSpeler()||{}).streak||0;st.wasVormen=false;st.verken=false;st.rondeStart=Date.now();st.stedenronde=false;st.gebied=null;st.moeilijk=false;
-  st.wasPuzzel=true;st.stemNaGoed=true;st.q=null;st.answered=false;st.hints=0;st.motor=null;
+  st.wasPuzzel=true;st.q=null;st.answered=false;st.hints=0;st.motor=null;
   st.vragen=gekozen.map(c=>({type:"puzzel",c}));
   st.ronde={goed:0,punt:0,best:0,diam:0,staven:0,rob:0,stempels:[],uitslagen:[]};
   st.puzzel={cont,stukken:gekozen.map(c=>({c,klaar:false,gemist:false})),hulp,regio};
@@ -3122,7 +3121,7 @@ function pzPunten(s,px,py){ // zelfde economie als een gewone vraag: eerste pogi
     const staaf=checkBeloningen(p); // goudstaaf per 10 goed + etappes/levels/cups
     st.ronde.uitslagen[st.qi]={goed:true,staaf};
     for(let i=0;i<3;i++)vliegMunt(px,py,i*160);
-    if(st.stemNaGoed){speelStem();st.stemNaGoed=false;}else st.stemNaGoed=true;
+    st.stemTeller=(st.stemTeller||0)+1;if(st.stemTeller%5===0)speelStem(); // één aanmoediging per 5 goede antwoorden
   }else{ // na missers alsnog gelegd: 4 troostmuntjes, geen streak/diamant
     st.ronde.punt+=4;p.points+=4;p.xp=(p.xp||0)+4;
     st.ronde.uitslagen[st.qi]={goed:false,staaf:false};
@@ -3280,7 +3279,7 @@ function startMotorRonde(startC,doelC){
   setKaart(cont);
   menuSync(null);$("#s-game").classList.remove("metmenu");toonPlatteKaart();
   st.qi=0;st.streak=(passSpeler()||{}).streak||0;st.wasVormen=false;st.verken=false;st.rondeStart=Date.now();st.stedenronde=false;st.gebied=null;
-  st.moeilijk=false;st.wasPuzzel=false;st.puzzel=null;st.q=null;st.vragen=[];st.stemNaGoed=true;
+  st.moeilijk=false;st.wasPuzzel=false;st.puzzel=null;st.q=null;st.vragen=[];
   st.ronde={goed:0,punt:0,best:0,diam:0,staven:0,rob:0,stempels:[],uitslagen:[]};
   const tank=kortste.length-1+MR_TANK_EXTRA;
   st.motor={cont,start:startC.id,doel:doelC.id,hier:startC.id,route:[startC.id],km:0,
@@ -3852,10 +3851,9 @@ function beantwoord(goed,knop,timeout=false,geklikt=null){
     if(staaf)belon.push(`${STAAF_ICO} GOUDSTAAF verdiend!`);
     st.ronde.uitslagen[st.qi]={goed:true,staaf};
     sndGoed();
-    // gedoseerde gesproken aanmoediging: 1e goede vraag van de ronde altijd, daarna om-en-om (1 ertussen zonder),
-    // en ná een fout speelt het eerstvolgende goede antwoord altijd. Tekst = precies wat je hoort.
-    if(st.stemNaGoed){ stemTekst=speelStem(); st.stemNaGoed=false; }
-    else { st.stemNaGoed=true; }
+    // gedoseerde gesproken aanmoediging: één per 5 goede antwoorden — vaker wordt vermoeiend en leidt af. Tekst = precies wat je hoort.
+    st.stemTeller=(st.stemTeller||0)+1;
+    if(st.stemTeller%5===0)stemTekst=speelStem();
     // muntjes vliegen vanaf het goede land naar de teller
     const lr=(q.stad&&stadEl(q.stad)?stadEl(q.stad):paden[c.id]).getBoundingClientRect();
     const nMunt=pts>=20?5:3; // visueel: 3 muntjes bij 10 munten, 5 bij 20+ (niet één per munt — te druk)
@@ -3866,7 +3864,6 @@ function beantwoord(goed,knop,timeout=false,geklikt=null){
     st.streak=0;p.streak=0;sndFout();
     st.ronde.uitslagen[st.qi]={goed:false,staaf:false};
     if(!q.stad&&!q.gebied){p.fouten=p.fouten||{};p.fouten[c.id]=(p.fouten[c.id]||0)+1;} // voor de moeilijke ronde
-    st.stemNaGoed=true; // ná een fout speelt het eerstvolgende goede antwoord altijd een aanmoediging
   }
   save();hudSync();voortgangSync();
   toonFeedback(goed,belon,timeout,geklikt,stemTekst);
