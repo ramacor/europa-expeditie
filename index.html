@@ -792,6 +792,8 @@
     .stat{padding:3px 9px; font-size:13px}
     .iconbtn{width:30px; height:30px; font-size:14px}
     #hud-vraag{font-size:12px}
+    /* duimregel: interactie onderin — kaart boven, vraag + antwoordknoppen onderaan (makkelijk bereikbaar met je duim) */
+    .arena{flex-direction:column}
     /* in een ronde: alléén vraag + kaart — HUD weg, stoppen via het ✕-knopje op de kaart */
     #s-game:not(.metmenu) .hud{display:none}
     #s-game:not(.metmenu) #b-stop-mob{display:flex}
@@ -1310,7 +1312,7 @@ const DATA_KLAAR=(async()=>{
 </script>
 <script>
 "use strict";
-const VERSIE="75"; // bij elke release ophogen (samen met CACHE in sw.js)
+const VERSIE="76"; // bij elke release ophogen (samen met CACHE in sw.js)
 /* ================= DATA ================= */
 // poly = lijst van ringen [x,y]; dot = ministaat-stip. lvl 1=bekend, 2=expert, 3=ministaat
 const LANDEN=[
@@ -2271,7 +2273,8 @@ function vliegMunt(x,y,vertraging=0){
   el.style.left=(x-17)+"px";el.style.top=(y-17)+"px";
   document.body.appendChild(el);
   const doelEl=$("#hud-munt");
-  const doel=doelEl.getBoundingClientRect();
+  let doel=doelEl.getBoundingClientRect();
+  if(doel.width===0)doel={left:innerWidth-52,top:16,width:32,height:32}; // HUD verborgen (telefoon-ronde): richting rechterbovenhoek
   setTimeout(()=>{
     el.style.transform=`translate(${doel.left+doel.width/2-x}px, ${doel.top+doel.height/2-y}px) scale(.45)`;
     el.style.opacity=".85";
@@ -3962,7 +3965,61 @@ function beantwoord(goed,knop,timeout=false,geklikt=null){
     if(!q.stad&&!q.gebied){p.fouten=p.fouten||{};p.fouten[c.id]=(p.fouten[c.id]||0)+1;} // voor de moeilijke ronde
   }
   save();hudSync();voortgangSync();
+  // ⭐ hoofdstad-bonus (landenquiz): ken je dit land al goed (≥5x eerder goed geraden), dan is er
+  // 1-op-3 kans op een vervolgvraag naar de hoofdstad — voor extra muntjes; fout kost niets.
+  if(goed&&!q.stad&&!q.gebied&&(q.type==="klikLand"||q.type==="mcLand")&&db.settings.oefen==="landen"
+     &&!db.settings.flits&&logVan(p,c.id).lg>=6&&Math.random()<1/3){
+    st.bonus={c,belon,stemTekst};
+    toonBonusVraag(c);
+    return;
+  }
   toonFeedback(goed,belon,timeout,geklikt,stemTekst);
+}
+
+/* ---------- ⭐ hoofdstad-bonusvraag: vervolgvraag in de landenquiz ---------- */
+function toonBonusVraag(c){
+  const pool=LANDEN.filter(x=>x.cont===c.cont&&x.id!==c.id&&x.h);
+  const opties=shuffle([c,...afleiders(c,pool,"h")].map(x=>({t:x.h,ok:x.id===c.id})));
+  st.bonus.opties=opties;
+  $("#q-label").textContent="⭐ Bonusvraag — extra muntjes!";
+  $("#q-text").innerHTML=`Jij kent <b>${esc(c.n)}</b> al goed! Wat is de <b>hoofdstad</b>?`;
+  $("#q-klik").style.display="none";$("#b-hint").style.display="none";
+  $("#q-hint").style.display="none";$("#q-hint").innerHTML="";
+  const box=$("#q-choices");box.innerHTML="";
+  opties.forEach((o,i)=>{
+    const b=document.createElement("button");b.className="choice";
+    b.innerHTML=`<span class="key">${i+1}</span><span>${esc(o.t)}</span>`;
+    b.onclick=()=>bonusAntwoord(o,b);
+    box.appendChild(b);
+  });
+  toon(1046,.08,"sine",.07);toon(1318,.1,"sine",.07,.09);toon(1568,.14,"sine",.07,.18); // sprankel: er is iets bijzonders
+}
+function bonusAntwoord(o,knop){
+  const B=st.bonus;if(!B)return;
+  const p=speler();
+  document.querySelectorAll("#q-choices .choice").forEach(b=>{
+    b.disabled=true;
+    if(b.textContent.slice(1)===B.c.h)b.classList.add("good");
+  });
+  if(o.ok){
+    knop.classList.add("good");
+    p.points+=10;p.xp=(p.xp||0)+10;st.ronde.punt+=10;
+    logVan(p,B.c.id).hg++;
+    B.belon=[...B.belon,"⭐ Hoofdstad-bonus: +10!"];
+    sndGoed();
+    const r=knop.getBoundingClientRect();
+    for(let i=0;i<3;i++)vliegMunt(r.left+r.width/2,r.top+r.height/2,i*160);
+  }else{
+    knop.classList.add("bad");
+    logVan(p,B.c.id).hf++; // telt mee in de toplijst, maar kost geen muntjes en breekt je reeks niet
+    sndFout();
+  }
+  save();hudSync();
+  st.bonus=null;
+  setTimeout(()=>{
+    if(!$("#s-game").classList.contains("active")||!st.q)return; // ronde is intussen afgebroken
+    toonFeedback(true,B.belon,false,null,B.stemTekst);
+  },700);
 }
 
 // roterende beloningen: elke goede beurt iets nieuws — feitje+woordje, afgewisseld met een foto
@@ -5060,7 +5117,7 @@ $("#b-pass2").onclick=()=>{sndKlik();toonPaspoort();};
 function naarHome(){ // ronde ALTIJD volledig afbreken (ook bliksemronde, feedback en grote foto)
   stopTimer();stopSpeeltijd();kaartReset();annuleerFoto();toonPlatteKaart();
   $("#fb").classList.remove("open");document.body.classList.remove("fb-vol");
-  st.verken=false;st.q=null;st.vragen=[];st.qi=0;st.stedenronde=false;st.gebied=null;st.motor=null;
+  st.verken=false;st.q=null;st.vragen=[];st.qi=0;st.stedenronde=false;st.gebied=null;st.motor=null;st.bonus=null;
   $("#s-game").classList.remove("metmenu");
   chipsSync();segSync();toonScherm("#s-start");menuSync("expeditie");
 }
@@ -5124,6 +5181,11 @@ $("#b-anders").onclick=()=>{chipsSync();segSync();toonScherm("#s-start");menuSyn
 $("#s-result").addEventListener("click",ev=>{if(ev.target===ev.currentTarget)$("#b-anders").click();}); // naast het overzicht klikken = home
 addEventListener("keydown",ev=>{
   if($("#m-steun").classList.contains("open")){if(ev.key==="Escape"){ev.preventDefault();sluitSteun();}return;}
+  if(st.bonus&&st.bonus.opties&&$("#s-game").classList.contains("active")){
+    const i=Number(ev.key)-1,kn=document.querySelectorAll("#q-choices .choice");
+    if(i>=0&&i<kn.length&&!kn[i].disabled)kn[i].click();
+    return;
+  }
   if($("#fb").classList.contains("open")){if(ev.key==="Enter"){ev.preventDefault();$("#b-next").click();}return;}
   if($("#s-game").classList.contains("active")&&st.puzzel&&(ev.key==="h"||ev.key==="H")){$("#b-hint").click();return;}
   if($("#s-game").classList.contains("active")&&st.q&&!st.answered){
