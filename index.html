@@ -405,7 +405,7 @@
     :root:not([data-theme="light"]) #pz-drag, :root:not([data-theme="light"]) .pz-stuk svg{filter:brightness(.82) saturate(.95)}
   }
 
-  /* ---------- Feedback: strook onderin, kaart blijft zichtbaar ---------- */
+  /* ---------- Feedback: antwoord-weergave (strook; op telefoon beeldvullende kaart) ---------- */
   #fb{
     display:none; position:fixed; inset:0; z-index:40; background:transparent; pointer-events:none;
     align-items:flex-end; justify-content:center; padding:0 12px calc(12px + env(safe-area-inset-bottom,0px));
@@ -417,28 +417,68 @@
     max-height:46vh; overflow-y:auto;
   }
   @keyframes cardin{from{transform:translateY(50px); opacity:0}}
-  .fbkop{display:flex; gap:12px; align-items:center}
-  .fbcard .big{font-size:34px; line-height:1; flex:none}
-  .fbcard h3{margin:0; font-size:19px; text-wrap:balance}
-  .fbcard .landregel{font-size:14px; color:var(--muted); margin-top:2px}
+  .fbkop{display:flex; gap:13px; align-items:center}
+  .fbcard .big{font-size:40px; line-height:1; flex:none; filter:drop-shadow(0 3px 6px rgba(0,0,0,.35))}
+  .fbcard h3{margin:0; font-size:15px; color:var(--muted); text-wrap:balance}
+  .fbcard .landregel{font-size:19px; font-weight:bold; margin-top:1px}
+  .fbcard .hoofdstadregel{font-size:14px; margin-top:2px}
+  .fbcard .hoofdstadregel b{color:var(--teal); font-size:15px}
+  .fbcard .klikfout{font-size:13px; color:var(--bad); font-weight:bold; margin-top:2px}
   .fbcard .pc{font-size:22px; letter-spacing:3px; margin-left:auto; flex:none}
+  .greep{display:none}
   .feit{background:var(--panel2); border-radius:12px; padding:9px 12px; font-size:14px; line-height:1.45; margin:9px 0 0}
   .feit b{color:var(--teal)}
-  .woord{background:var(--panel2); border-radius:12px; padding:9px 12px; font-size:14px; line-height:1.45; border:2px dashed var(--accent); margin:8px 0 0}
+  .steun{background:var(--panel2); border-radius:12px; padding:9px 12px; font-size:14px; line-height:1.45; border:2px dashed var(--accent); margin:9px 0 0}
+  .steun b{color:var(--accent)}
+  .steunedit{border:none; background:var(--chip); color:var(--ink); border-radius:8px; padding:2px 9px; margin-left:6px; cursor:pointer; font-size:13px}
   .fotobox{margin:10px 0 0}
   .fotobox img{width:100%; max-height:30vh; object-fit:cover; border-radius:12px; background:var(--panel2); display:block}
   .fotocap{font-size:12px; color:var(--muted); margin-top:5px}
   .fotocap a{color:var(--muted)}
   .verkenfoto{width:100%; border-radius:10px; margin-top:9px; display:block}
-  .fbvoet{display:flex; gap:10px; align-items:center; margin-top:10px; flex-wrap:wrap}
-  .beloning{display:flex; gap:7px; flex-wrap:wrap; flex:1; min-width:150px}
+  .fbvoet{display:flex; gap:9px; align-items:center; margin-top:10px; flex-wrap:wrap}
+  .beloning{display:flex; gap:7px; flex-wrap:wrap; flex:1; min-width:110px}
+  .beloning:empty{display:none}
   .beloning span{background:var(--chip); border-radius:999px; padding:5px 12px; font-size:13px; font-weight:bold}
   .beloning span.diamant{background:var(--gold-grad); color:#3A2A00; animation:goldpulse 1.2s infinite}
-  .nextbtn{border:none; border-radius:13px; padding:11px 24px; font-size:16px; font-weight:bold; cursor:pointer; background:var(--teal); color:#03251E; flex:none; margin-left:auto}
+  .steunbtn{border:1.5px dashed var(--accent); background:var(--chip); color:var(--accent); border-radius:13px; padding:10px 13px; font-size:13px; font-weight:bold; cursor:pointer; white-space:nowrap}
+  .nextbtn{border:none; border-radius:13px; padding:11px 20px; font-size:16px; font-weight:bold; cursor:pointer; background:var(--teal); color:#03251E; flex:none; margin-left:auto; white-space:nowrap}
   @media (max-width:820px){
     .fbcard{max-height:55vh}
     .fbcard .pc{display:none}
   }
+  /* telefoon: antwoord als lagen óver een beeldvullende kaart (kop boven, strook onder, kaart blijft bedienbaar) */
+  @media (max-width:600px){
+    body.fb-vol .mapwrap{position:fixed; inset:0; z-index:30; border-radius:0; min-height:0}
+    body.fb-vol #fb{padding:0; align-items:stretch}
+    body.fb-vol .fbcard{
+      pointer-events:none; background:transparent; border:none; box-shadow:none; border-radius:0; max-height:none;
+      width:100%; padding:0; display:flex; flex-direction:column; justify-content:space-between; overflow:visible; animation:none;
+    }
+    body.fb-vol .fbkop{
+      pointer-events:auto; margin:calc(10px + env(safe-area-inset-top,0px)) 12px 0;
+      background:color-mix(in srgb, var(--panel) 92%, transparent); border:1px solid var(--chip); border-radius:18px;
+      padding:11px 14px; backdrop-filter:blur(4px); animation:cardin .28s ease-out;
+    }
+    body.fb-vol .fbcard .big{font-size:44px}
+    body.fb-vol .fbsheet{
+      pointer-events:auto; background:color-mix(in srgb, var(--panel) 96%, transparent); border-top:1px solid var(--chip);
+      border-radius:20px 20px 0 0; padding:8px 13px calc(12px + env(safe-area-inset-bottom,0px));
+      backdrop-filter:blur(5px); max-height:46vh; overflow-y:auto; animation:cardin .3s ease-out;
+    }
+    body.fb-vol .greep{display:block; width:40px; height:4px; border-radius:99px; background:var(--pas-line); opacity:.5; margin:0 auto 4px}
+    body.fb-vol .beloning{flex-basis:100%} /* beloning op een eigen regel; daaronder netjes ✏️ + Volgende naast elkaar */
+  }
+  /* geheugensteuntje-popup */
+  #m-steun{display:none; position:fixed; inset:0; z-index:58; background:rgba(8,12,30,.55); align-items:flex-start; justify-content:center; padding:min(16vh,130px) 16px 16px}
+  #m-steun.open{display:flex}
+  .steuncard{width:min(460px,100%); background:var(--panel); border:1px solid var(--chip); border-radius:18px; box-shadow:var(--shadow); padding:14px 16px; animation:cardin .22s ease-out}
+  .steunkop{display:flex; align-items:center; gap:8px; font-weight:bold; font-size:17px; color:var(--accent)}
+  .steunkop button{margin-left:auto; border:none; background:var(--chip); color:var(--ink); width:32px; height:32px; border-radius:99px; font-size:14px; font-weight:bold; cursor:pointer}
+  .steunvoor{font-size:14px; color:var(--muted); margin:4px 0 10px}
+  #st-veld{width:100%; box-sizing:border-box; background:var(--panel2); color:var(--ink); border:1.5px solid var(--pas-line); border-radius:12px; padding:10px 12px; font:inherit; font-size:15px; line-height:1.5; resize:none}
+  #st-veld:focus{outline:2px solid var(--teal)}
+  .steunnote{font-size:12px; color:var(--muted); text-align:center; margin-top:8px}
 
   /* ---------- Resultaat ---------- */
   #s-result{align-items:center; gap:14px;
@@ -970,27 +1010,43 @@
   </div>
 </div>
 
-<!-- ============ FEEDBACK (strook onderin) ============ -->
+<!-- ============ FEEDBACK (antwoord; op telefoon als lagen over de beeldvullende kaart) ============ -->
 <div id="fb" role="dialog">
   <div class="fbcard">
     <div class="fbkop">
-      <div class="big" id="f-emoji">🎉</div>
+      <div class="big" id="f-emoji">🌍</div>
       <div>
         <h3 id="f-titel">Goed zo!</h3>
         <div class="landregel" id="f-land"></div>
+        <div class="hoofdstadregel" id="f-hoofdstad"></div>
+        <div class="klikfout" id="f-klikfout" style="display:none"></div>
       </div>
       <div class="pc" id="f-pc"></div>
     </div>
-    <div class="fotobox" id="f-fotobox" style="display:none">
-      <img id="f-foto" alt="">
-      <div class="fotocap" id="f-fotocap"></div>
+    <div class="fbsheet">
+      <div class="greep"></div>
+      <div class="steun" id="f-steun" style="display:none"></div>
+      <div class="fotobox" id="f-fotobox" style="display:none">
+        <img id="f-foto" alt="">
+        <div class="fotocap" id="f-fotocap"></div>
+      </div>
+      <div class="feit" id="f-feit"></div>
+      <div class="fbvoet">
+        <div class="beloning" id="f-belon"></div>
+        <button class="steunbtn" id="b-steun" title="Eigen geheugensteuntje voor dit land bewaren">✏️ Geheugensteuntje</button>
+        <button class="nextbtn" id="b-next">Volgende ▶</button>
+      </div>
     </div>
-    <div class="feit" id="f-feit"></div>
-    <div class="woord" id="f-woord"></div>
-    <div class="fbvoet">
-      <div class="beloning" id="f-belon"></div>
-      <button class="nextbtn" id="b-next">Volgende ▶</button>
-    </div>
+  </div>
+</div>
+
+<!-- geheugensteuntje invullen (sluiten = bewaren; leeg = niets bewaard) -->
+<div id="m-steun" role="dialog" aria-modal="true">
+  <div class="steuncard">
+    <div class="steunkop">✏️ Geheugensteuntje<button id="st-sluit" aria-label="Sluiten en bewaren">✕</button></div>
+    <div class="steunvoor" id="st-voor"></div>
+    <textarea id="st-veld" rows="3" maxlength="200" placeholder="Typ wat jou helpt om dit te onthouden…"></textarea>
+    <div class="steunnote">Wordt vanzelf bewaard als je dit sluit · leeg laten = niets bewaard</div>
   </div>
 </div>
 
@@ -1235,7 +1291,7 @@ const DATA_KLAAR=(async()=>{
 </script>
 <script>
 "use strict";
-const VERSIE="58"; // bij elke release ophogen (samen met CACHE in sw.js)
+const VERSIE="74"; // bij elke release ophogen (samen met CACHE in sw.js)
 /* ================= DATA ================= */
 // poly = lijst van ringen [x,y]; dot = ministaat-stip. lvl 1=bekend, 2=expert, 3=ministaat
 const LANDEN=[
@@ -3805,7 +3861,7 @@ function beantwoord(goed,knop,timeout=false,geklikt=null){
       const fEl=stadEl(st.klikStad); if(fEl){fEl.classList.remove("dim");fEl.classList.add("fout");}
       zb=[Math.min(zb[0],st.klikStad.x-45),Math.min(zb[1],st.klikStad.y-45),Math.max(zb[2],st.klikStad.x+45),Math.max(zb[3],st.klikStad.y+45)];
     }
-    zoomNaarBB(zb,true);
+    st.antwoordBB=zb;zoomNaarBB(zb,true);
   }else{
   // zoals bij meerkeuze: alles dimmen, het goede land groen laten pulseren, de foute klik rood arceren
   kaartItems().forEach(x=>{if(paden[x.id])paden[x.id].classList.add("dim");});
@@ -3817,7 +3873,7 @@ function beantwoord(goed,knop,timeout=false,geklikt=null){
     paden[geklikt.id].classList.add("fout");
     zb=[Math.min(c.bb[0],geklikt.bb[0]),Math.min(c.bb[1],geklikt.bb[1]),Math.max(c.bb[2],geklikt.bb[2]),Math.max(c.bb[3],geklikt.bb[3])];
   }
-  zoomNaarBB(zb,true);
+  st.antwoordBB=zb;zoomNaarBB(zb,true);
   }
   // keuzes kleuren
   if(knop)knop.classList.add(goed?"good":"bad");
@@ -3875,12 +3931,10 @@ function feitenVan(c){const ex=extraVan(c);return ex&&ex.feiten&&ex.feiten.lengt
 function woordenVan(c){const ex=extraVan(c);return ex&&ex.woorden&&ex.woorden.length?ex.woorden:[c.w];}
 function fotosVan(c){const ex=extraVan(c);return ex&&ex.fotos?ex.fotos.filter(f=>f&&f.src):[];}
 function vulWeetje(c,n){
-  const feiten=feitenVan(c),woorden=woordenVan(c);
-  const i=Math.max(0,n-1); // pass-teller: elke keer het volgende feitje/woordje
-  const w=woorden[i%woorden.length];
-  $("#f-feit").innerHTML=`<b>Wist je dat?</b> ${esc(feiten[i%feiten.length])}`;
-  $("#f-woord").innerHTML=`😜 <b>Grappig woordje:</b> "${esc(w[0])}" (${esc(w[1])}) betekent: <b>${esc(w[2])}</b>`;
-  $("#f-feit").style.display="block";$("#f-woord").style.display="block";
+  const feiten=feitenVan(c);
+  const i=Math.max(0,n-1); // pass-teller: elke keer het volgende feitje
+  $("#f-feit").innerHTML=`<b>💡 Wist je dat?</b> ${esc(feiten[i%feiten.length])}`;
+  $("#f-feit").style.display="block";
   $("#f-fotobox").style.display="none";
 }
 function vulFoto(c,n){
@@ -3888,7 +3942,7 @@ function vulFoto(c,n){
   if(!fotos.length){vulWeetje(c,n);return;}
   const f=fotos[Math.max(0,n-1)%fotos.length];
   // de kaart toont eerst alleen het antwoord; de foto verschijnt ±1 s later groot in beeld
-  $("#f-feit").style.display="none";$("#f-woord").style.display="none";$("#f-fotobox").style.display="none";
+  $("#f-feit").style.display="none";$("#f-fotobox").style.display="none";
   const beurt=st.fotoBeurt=(st.fotoBeurt||0)+1; // late lader-callbacks van een vorige vraag negeren
   const start=Date.now(),lader=new Image();
   lader.onload=()=>{
@@ -3912,50 +3966,84 @@ function annuleerFoto(){
   $("#fotogroot").classList.remove("open");
 }
 $("#fotogroot").addEventListener("click",ev=>{if(ev.target.tagName!=="A")$("#b-next").click();}); // tik op de foto = meteen door naar de volgende vraag (geen extra 'Volgende' nodig)
+/* ---------- geheugensteuntjes: eigen ezelsbruggetje per land (per speler, bewaard op het apparaat) ---------- */
+function steunKey(q){return q.stad?`${q.c.id}:${q.stad.n}`:q.c.id;}
+function steunVan(p,k){return (p.steun&&p.steun[k])||"";}
+function steunZet(p,k,txt){p.steun=p.steun||{};txt=(txt||"").trim().slice(0,200);if(txt)p.steun[k]=txt;else delete p.steun[k];save();}
+function steunToon(){ // vul het 🧠-kader in het antwoordscherm (alleen zichtbaar als er iets bewaard is)
+  const q=st.q,se=$("#f-steun");
+  const txt=q?steunVan(speler(),steunKey(q)):"";
+  if(txt){
+    se.innerHTML=`🧠 <b>Jouw geheugensteuntje:</b> ${esc(txt)} <button class="steunedit" aria-label="Geheugensteuntje aanpassen">✏️</button>`;
+    se.querySelector(".steunedit").onclick=()=>{sndKlik();openSteun();};
+    se.style.display="block";
+  }else se.style.display="none";
+}
+let steunCtx=null;
+function openSteun(){
+  const q=st.q;if(!q)return;
+  steunCtx=steunKey(q);
+  $("#st-voor").innerHTML=q.stad?`voor 🏙️ <b>${esc(q.stad.n)}</b>`:`voor ${q.c.f||""} <b>${esc(q.c.n)}</b>`;
+  $("#st-veld").value=steunVan(speler(),steunCtx);
+  $("#m-steun").classList.add("open");
+  setTimeout(()=>$("#st-veld").focus(),60);
+}
+function sluitSteun(){ // sluiten = bewaren; leeg veld = niets bewaren (of een oud steuntje wissen)
+  if(steunCtx)steunZet(speler(),steunCtx,$("#st-veld").value);
+  steunCtx=null;
+  $("#m-steun").classList.remove("open");
+  if($("#fb").classList.contains("open"))steunToon();
+}
+$("#b-steun").onclick=()=>{sndKlik();openSteun();};
+$("#st-sluit").onclick=()=>{sndKlik();sluitSteun();};
+$("#m-steun").addEventListener("click",ev=>{if(ev.target.id==="m-steun")sluitSteun();});
+
 function toonFeedback(goed,belon,timeout,geklikt,stemTekst){
   const q=st.q,c=q.c;
-  $("#f-emoji").textContent=goed?rnd(["🎉","🌟","🚀","🥳","💪","🧭"]):(timeout?"⏰":"😅");
+  // kop: grote vlag (i.p.v. confetti-symbool) + landnaam + hoofdstad op een eigen, duidelijke regel
+  $("#f-emoji").textContent=q.stad?"🏙️":(c.f||(q.gebied&&q.gebied.f)||"🌍");
   // als er een aanmoediging klinkt, toon exact díe zin; anders een gewone pep-tekst
   $("#f-titel").textContent=goed?(stemTekst||pep(PEP_GOED)):(timeout?"De tijd is om!":pep(PEP_FOUT));
-  let sub;
+  let naam,sub,klik="";
   if(q.stad){
     const inw=q.stad.p>=1e6?(q.stad.p/1e6).toFixed(1).replace(".",",")+" miljoen":Math.round(q.stad.p/1000)+" duizend";
-    sub=`🏙️ <b>${esc(q.stad.n)}</b> — ongeveer ${inw} inwoners`;
-    if(!goed&&st.klikStad&&st.klikStad.n!==q.stad.n)sub=`Je tikte op ${esc(st.klikStad.n)}.<br>${sub}`;
-    if(!goed&&!st.klikStad)sub=`Het juiste antwoord: ${sub}`;
+    naam=q.stad.n;sub=`ongeveer ${esc(inw)} inwoners`;
+    if(!goed&&st.klikStad&&st.klikStad.n!==q.stad.n)klik=`Je tikte op ${st.klikStad.n}`;
   }else if(q.gebied){
     const so=c.so!==undefined?c.so:q.gebied.soort;
-    sub=`📍 <b>${esc(c.n)}</b> — ${so?esc(so)+" van":"gebied in"} ${esc(q.gebied.naam)} ${q.gebied.f}`;
-    if(!goed&&geklikt)sub=`Je klikte op ${esc(geklikt.n)}.<br>${sub}`;
-    if(!goed&&!geklikt)sub=`Het juiste antwoord: ${sub}`;
+    naam=c.n;sub=`${so?esc(so)+" van":"gebied in"} ${esc(q.gebied.naam)} ${q.gebied.f}`;
+    if(!goed&&geklikt)klik=`Je klikte op ${geklikt.n}`;
   }else{
-    sub=`${c.f} <b>${c.n}</b> — hoofdstad: <b>${c.h}</b>`;
-    if(!goed&&geklikt)sub=`Je klikte op ${geklikt.f} ${geklikt.n}.<br>${sub}`;
-    if(!goed&&!geklikt)sub=`Het juiste antwoord: ${sub}`;
+    naam=c.n;sub=`Hoofdstad: <b>${esc(c.h)}</b>`;
+    if(!goed&&geklikt)klik=`Je klikte op ${geklikt.f} ${geklikt.n}`;
   }
-  $("#f-land").innerHTML=sub;
+  $("#f-land").textContent=naam;
+  $("#f-hoofdstad").innerHTML=sub;
+  const kf=$("#f-klikfout");kf.textContent=klik;kf.style.display=klik?"block":"none";
   $("#f-pc").textContent=q.stad?"🏙️🇳🇱":q.gebied?("🧭"+q.gebied.f):c.card;
+  steunToon();
   if(q.stad||q.gebied){ // steden/gebieden: (nog) geen weetjes/foto's per stuk
-    $("#f-feit").style.display="none";$("#f-woord").style.display="none";$("#f-fotobox").style.display="none";
+    $("#f-feit").style.display="none";$("#f-fotobox").style.display="none";
   }else if(goed){
     const n=speler().pass[c.id]||1; // zoveelste keer dit land goed: bepaalt wélk feitje of wélke foto
-    // strak om en om binnen de ronde: 1e goede antwoord feitje+woordje, 2e foto, 3e feitje…
+    // strak om en om binnen de ronde: 1e goede antwoord feitje, 2e foto, 3e feitje…
     if(st.ronde.goed%2===0)vulFoto(c,n);else vulWeetje(c,n);
-  }else{
-    $("#f-feit").innerHTML=`<b>Wist je dat?</b> ${esc(rnd(feitenVan(c)))}`;
-    $("#f-feit").style.display="block";
-    $("#f-woord").style.display="none";
-    $("#f-fotobox").style.display="none";
+  }else{ // fout: korte strook — de kaart vertelt het verhaal (rood = jouw klik, groen = het juiste land)
+    $("#f-feit").style.display="none";$("#f-fotobox").style.display="none";
   }
   const bel=$("#f-belon");bel.innerHTML="";
   belon.forEach(t=>{const s=document.createElement("span");if(t.includes("💎")||t.includes("gstaaf"))s.className="diamant";s.innerHTML=t;bel.appendChild(s);});
   $("#b-next").textContent=st.qi+1>=st.vragen.length?"Bekijk je resultaat 🏁":"Volgende ▶";
+  // telefoon: kaart beeldvullend achter het antwoord, opnieuw ingezoomd op het antwoordgebied
+  const vol=matchMedia("(max-width:600px)").matches;
+  document.body.classList.toggle("fb-vol",vol);
   $("#fb").classList.add("open");
+  if(vol&&st.antwoordBB){const bb=st.antwoordBB;setTimeout(()=>{if($("#fb").classList.contains("open"))zoomNaarBB(bb,true);},90);}
   $("#b-next").focus();
 }
 $("#b-next").onclick=()=>{
   annuleerFoto();
-  $("#fb").classList.remove("open");
+  $("#fb").classList.remove("open");document.body.classList.remove("fb-vol");
   if(!$("#s-game").classList.contains("active")||!st.vragen.length)return; // ronde is afgebroken
   st.qi++;
   if(st.qi>=st.vragen.length)eindRonde();else toonVraag();
@@ -4931,7 +5019,7 @@ $("#b-moeilijk").onclick=()=>{sndKlik();startRonde(true);};
 $("#b-pass2").onclick=()=>{sndKlik();toonPaspoort();};
 function naarHome(){ // ronde ALTIJD volledig afbreken (ook bliksemronde, feedback en grote foto)
   stopTimer();stopSpeeltijd();kaartReset();annuleerFoto();toonPlatteKaart();
-  $("#fb").classList.remove("open");
+  $("#fb").classList.remove("open");document.body.classList.remove("fb-vol");
   st.verken=false;st.q=null;st.vragen=[];st.qi=0;st.stedenronde=false;st.gebied=null;st.motor=null;
   $("#s-game").classList.remove("metmenu");
   chipsSync();segSync();toonScherm("#s-start");menuSync("expeditie");
@@ -4945,7 +5033,7 @@ function menuSync(actief){
 }
 $("#m-expeditie").onclick=()=>{sndKlik();naarHome();};
 $("#m-verkennen").onclick=()=>{sndKlik();startVerken();};
-$("#m-paspoort").onclick=()=>{sndKlik();stopTimer();stopSpeeltijd();annuleerFoto();$("#fb").classList.remove("open");toonPaspoort();};
+$("#m-paspoort").onclick=()=>{sndKlik();stopTimer();stopSpeeltijd();annuleerFoto();$("#fb").classList.remove("open");document.body.classList.remove("fb-vol");toonPaspoort();};
 // thema licht/donker
 function themaSync(){
   if(db.thema)document.documentElement.dataset.theme=db.thema==="donker"?"dark":"light";
@@ -4994,6 +5082,7 @@ $("#b-nogeens").onclick=()=>{ // 'Nog een ronde!' herhaalt hetzelfde rondetype (
 $("#b-anders").onclick=()=>{chipsSync();segSync();toonScherm("#s-start");menuSync("expeditie");};
 $("#s-result").addEventListener("click",ev=>{if(ev.target===ev.currentTarget)$("#b-anders").click();}); // naast het overzicht klikken = home
 addEventListener("keydown",ev=>{
+  if($("#m-steun").classList.contains("open")){if(ev.key==="Escape"){ev.preventDefault();sluitSteun();}return;}
   if($("#fb").classList.contains("open")){if(ev.key==="Enter"){ev.preventDefault();$("#b-next").click();}return;}
   if($("#s-game").classList.contains("active")&&st.puzzel&&(ev.key==="h"||ev.key==="H")){$("#b-hint").click();return;}
   if($("#s-game").classList.contains("active")&&st.q&&!st.answered){
